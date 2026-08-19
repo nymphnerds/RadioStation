@@ -2,7 +2,7 @@
 
 Custom firmware for the Music Thing Modular Radio Music / Radio Station hardware, based on Tom Whitwell's original Radio Music firmware.
 
-This build keeps the spirit of Radio Music, but makes the front-panel button more useful for beat and slice work with an external sequencer. It was made for a patch where Reset is triggered from an Oxi One or Turing Machine, and Start CV is used as the main sample-start selector.
+This build keeps the spirit of Radio Music, but makes the front-panel button useful for finer control of the start point on any sound. The normal Start knob/CV behavior stays intact; holding the button temporarily turns the Start knob into a relative fine trim around the current start position.
 
 ## What Changed
 
@@ -50,9 +50,9 @@ Keep a known-good original Radio Music hex nearby before experimenting.
 
 ## Fine Start Workflow
 
-Patch your trigger source into Reset, and patch your sequencer/modulation source into Start CV.
+Patch a trigger or gate into Reset if you want externally triggered playback. Patch modulation into Start CV if you want voltage control of the start point.
 
-1. Use Start CV to land near the slice/transient.
+1. Use the Start knob and/or Start CV to land near the part of the sound you want.
 2. Hold the button.
 3. Move the Start knob to fine tune around the current Start CV position.
 4. Release the button.
@@ -62,7 +62,7 @@ The fine trim is added against the incoming Start CV, so moving the external CV 
 
 ## SD Card Settings
 
-Recommended `settings.txt` for trigger/slice use:
+Example `settings.txt`:
 
 ```text
 MUTE=0
