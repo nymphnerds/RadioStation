@@ -1,0 +1,76 @@
+name: Publish Fine Start v1.0.0
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - .github/workflows/publish-fine-start-v1.0.0.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out firmware
+        uses: actions/checkout@v4
+
+      - name: Verify release file
+        shell: bash
+        run: |
+          test -f RadioMusic-FineStartTapBank-v4.hex
+          echo "4e2a0dbb3cf46142849ab427b3f9b9c4c22d5cb7442cfc943945ac93f2714043  RadioMusic-FineStartTapBank-v4.hex" | sha256sum --check --strict
+
+      - name: Write release notes
+        shell: bash
+        run: |
+          cat > release-notes.md <<'EOF'
+          Radio Station Fine Start adds relative fine control of the sample start point to the Music Thing Modular Radio Music / Radio Station hardware.
+
+          ## v1.0.0
+
+          - Quick button tap advances to the next non-empty bank.
+          - Holding the button enables fine start-position trim.
+          - Fine trim is summed with the normal Start knob and Start CV.
+          - Reset input continues to retrigger playback from the adjusted start point.
+          - `startFineTuneDivider` in `settings.txt` controls fine-mode sensitivity.
+
+          ## Download
+
+          - **RadioMusic-FineStartTapBank-v4.hex** - flash this to a Teensy 3.1 / Teensy 3.2 target.
+
+          ## SHA256
+
+          ```text
+          RadioMusic-FineStartTapBank-v4.hex
+          4e2a0dbb3cf46142849ab427b3f9b9c4c22d5cb7442cfc943945ac93f2714043
+          ```
+          EOF
+
+      - name: Create release or refresh its asset
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v1.0.0"
+          title="Radio Station Fine Start v1.0.0"
+          asset="RadioMusic-FineStartTapBank-v4.hex"
+
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$tag" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$title" \
+              --notes-file release-notes.md
+            gh release upload "$tag" "$asset" \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber
+          else
+            gh release create "$tag" "$asset" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "$title" \
+              --notes-file release-notes.md
+          fi
