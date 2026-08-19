@@ -196,6 +196,13 @@ void Settings::applySetting(String settingName, String settingValue) {
 
 	if (settingName.equalsIgnoreCase("startCVDivider")) {
 		startCVDivider = settingValue.toInt();
+		if(startCVDivider < 1) startCVDivider = 1;
+	}
+
+	if (settingName.equalsIgnoreCase("startFineTuneDivider")) {
+		startFineTuneDivider = settingValue.toInt();
+		if(startFineTuneDivider < 1) startFineTuneDivider = 1;
+		if(startFineTuneDivider > 128) startFineTuneDivider = 128;
 	}
 
 	if (settingName.equalsIgnoreCase("looping")) {
@@ -287,6 +294,8 @@ void Settings::write() {
 	settingsFile.println(startCVImmediate);
 	settingsFile.print("startCVDivider=");
 	settingsFile.println(startCVDivider);
+	settingsFile.print("startFineTuneDivider=");
+	settingsFile.println(startFineTuneDivider);
 	settingsFile.print("looping=");
 	settingsFile.println(looping);
 	settingsFile.print("sort=");

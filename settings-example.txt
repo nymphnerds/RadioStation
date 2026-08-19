@@ -1,0 +1,17 @@
+MUTE=0
+DECLICK=15
+crossfade=0
+crossfadeTime=50
+showMeter=0
+meterHIDE=2000
+chanPotImmediate=0
+chanCVImmediate=0
+startPotImmediate=0
+startCVImmediate=0
+looping=0
+anyAudioFiles=1
+pitchMode=0
+quantizeRootPot=0
+quantizeRootCV=0
+startCVDivider=1
+startFineTuneDivider=8

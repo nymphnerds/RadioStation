@@ -34,6 +34,8 @@ void Interface::init(int fileSize, int channels, const Settings& settings, PlayS
 
 	// make it backwards compatible with the old 10-bit cv and divider
 	startCVDivider = settings.startCVDivider * (ADC_MAX_VALUE / 1024);
+	startFineTuneDivider = settings.startFineTuneDivider;
+	if(startFineTuneDivider < 1) startFineTuneDivider = 1;
 
 	pitchMode = settings.pitchMode;
 
@@ -68,6 +70,10 @@ void Interface::init(int fileSize, int channels, const Settings& settings, PlayS
 	buttonTimer = 0;
 	buttonHoldTime = 0;
 	buttonHeld = false;
+	startFineTuneMode = false;
+	startFineTuneLatched = false;
+	startFineTuneTrim = 0;
+	startPotOffset = 0;
 }
 
 void Interface::setChannelCount(uint16_t count) {
@@ -79,14 +85,15 @@ void Interface::setChannelCount(uint16_t count) {
 
 uint16_t Interface::update() {
 
+	uint16_t buttonChanged = updateButton();
 	uint16_t channelChanged = updateChannelControls();
 	uint16_t startChanged = pitchMode ? updateRootControls() : updateStartControls();
 
 	changes = channelChanged;
 	changes |= startChanged;
-	changes |= updateButton();
+	changes |= buttonChanged;
 
-	if(resetCVHigh || (changes & BUTTON_SHORT_PRESS)) {
+	if(resetCVHigh) {
 		changes |= RESET_TRIGGERED;
 	}
 	resetCVHigh = false;
@@ -148,7 +155,20 @@ uint16_t Interface::updateStartControls() {
 		}
 	}
 
-	start = constrain(((startCVInput.currentValue * startCVDivider) + (startPotInput.currentValue * startCVDivider)),0,ADC_MAX_VALUE);
+	int32_t startCV = startCVInput.currentValue > START_VALUE ? (int32_t)(startCVInput.currentValue * startCVDivider) : 0;
+	int32_t startPot = startPotInput.currentValue > START_VALUE ? (int32_t)(startPotInput.currentValue * startCVDivider) : 0;
+	startPotOffset = startPot + startFineTuneTrim;
+
+	if(startFineTuneMode) {
+		if(!startFineTuneLatched) {
+			startFineTunePotBase = startPot;
+			startFineTuneOffsetBase = startPotOffset;
+			startFineTuneLatched = true;
+		}
+		startPotOffset = startFineTuneOffsetBase + ((startPot - startFineTunePotBase) / startFineTuneDivider);
+	}
+
+	start = constrain(startCV + startPotOffset,0,ADC_MAX_VALUE);
 
 	if(changes) {
 //		D(
@@ -237,13 +257,21 @@ uint16_t Interface::updateButton() {
 	if(resetButtonBounce.rose()) {
 		buttonTimer = 0;
 		buttonHeld = true;
+		startFineTuneMode = true;
+		startFineTuneLatched = false;
 	}
 
     if(resetButtonBounce.fell()) {
     	buttonHeld = false;
+		startFineTuneMode = false;
+		if(startFineTuneLatched) {
+			int32_t startPot = startPotInput.currentValue > START_VALUE ? (int32_t)(startPotInput.currentValue * startCVDivider) : 0;
+			startFineTuneTrim = startPotOffset - startPot;
+		}
+		startFineTuneLatched = false;
     	// button has been held down for some time
         if (buttonTimer >= SHORT_PRESS_DURATION && buttonTimer < LONG_PRESS_DURATION){
-        	buttonState |= BUTTON_SHORT_PRESS;
+			buttonState |= BUTTON_SHORT_PRESS;
         } else if(buttonTimer > LONG_PRESS_DURATION) {
         	buttonState |= BUTTON_LONG_RELEASE;
         }

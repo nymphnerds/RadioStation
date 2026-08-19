@@ -46,6 +46,7 @@ public:
 	float rootNote = 36;
 
 	boolean buttonHeld = false;
+	boolean startFineTuneMode = false;
 	unsigned long start = 0;
 
 	elapsedMillis buttonHoldTime;
@@ -82,8 +83,14 @@ private:
 	boolean channelCVImmediate = true;
 	boolean startPotImmediate = true;
 	boolean startCVImmediate = true;
+	uint16_t startFineTuneDivider = 4;
 
 	uint16_t channelCount = 0;
+	boolean startFineTuneLatched = false;
+	int32_t startFineTunePotBase = 0;
+	int32_t startFineTuneOffsetBase = 0;
+	int32_t startFineTuneTrim = 0;
+	int32_t startPotOffset = 0;
 	float rootNoteOld = -100;
 	float rootNotePotOld = -100;
 	float rootNoteCVOld = -100;

@@ -82,7 +82,6 @@ elapsedMillis peakDisplayTimer; // COUNTER FOR PEAK METER FRAMERATE
 
 int prevBankTimer = 0;
 boolean flashLeds = false;
-boolean bankChangeMode = false;
 File settingsFile;
 
 Settings settings("SETTINGS.TXT");
@@ -254,15 +253,7 @@ void updateDisplay(uint16_t changes) {
 	if (showDisplay > SHOWFREQ) {
 		showDisplay = 0;
 	}
-	if (bankChangeMode) {
-		ledControl.showReset(1);// Reset led is on continuously when in bank change mode..
-		if(!flashLeds) {
-			ledControl.multi(playState.bank);
-		}
-
-	} else {
-		ledControl.showReset(resetLedTimer < FLASHTIME); // flash reset LED
-	}
+	ledControl.showReset(interface.startFineTuneMode || resetLedTimer < FLASHTIME);
 
 	if (flashLeds) {
 		if (ledFlashTimer < FLASHTIME * 4) {
@@ -272,7 +263,9 @@ void updateDisplay(uint16_t changes) {
 		} else {
 			ledFlashTimer = 0;
 		}
-	} else if (settings.showMeter && !bankChangeMode) {
+	} else if (!settings.showMeter || meterDisplayDelayTimer < settings.meterHide) {
+		ledControl.multi(playState.bank);
+	} else if (settings.showMeter) {
 		peakMeter();
 	}
 }
@@ -289,27 +282,10 @@ uint16_t checkInterface() {
 	}
 	#endif
 
-	// BANK MODE HANDLING
-	if((changes & BUTTON_LONG_PRESS) && !bankChangeMode) {
-		D(Serial.println("Enter bank change mode"););
-		bankChangeMode = true;
+	// BUTTON HANDLING
+	if(changes & BUTTON_SHORT_PRESS) {
+		D(Serial.println("Button short press: next bank"););
 		nextBank();
-//		ledFlashTimer = 0;
-	} else if((changes & BUTTON_LONG_RELEASE) && bankChangeMode) {
-		D(Serial.println("Exit bank change mode"););
-		flashLeds = false;
-		bankChangeMode = false;
-	}
-
-	if(changes & BUTTON_PULSE) {
-//		flashLeds = false;
-		if(bankChangeMode) {
-			D(Serial.println("BUTTON PULSE"););
-			nextBank();
-		} else {
-			D(Serial.println("Button Pulse but not in bank mode"););
-		}
-
 	}
 
 	boolean resetTriggered = changes & RESET_TRIGGERED;
@@ -430,4 +406,3 @@ void peakMeter() {
 	ledControl.multi(monoPeak - 1);
 	peakDisplayTimer = 0;
 }
-

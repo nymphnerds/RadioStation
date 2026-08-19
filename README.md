@@ -1,77 +1,169 @@
-## Radio Music
+# Radio Music Fine Start
 
-[![Join the chat at https://gitter.im/TomWhitwell/RadioMusic](https://badges.gitter.im/Join%20Chat.svg)](https://gitter.im/TomWhitwell/RadioMusic?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
+Custom firmware for the Music Thing Modular Radio Music / Radio Station hardware, based on Tom Whitwell's original Radio Music firmware.
 
-### A virtual radio module for Eurorack
-![Image from matcsat, Muffwiggler forum](https://raw.githubusercontent.com/TomWhitwell/RadioMusic/master/Collateral/BuildImages/rmpic.jpg)
+This build keeps the spirit of Radio Music, but makes the front-panel button more useful for beat and slice work with an external sequencer. It was made for a patch where Reset is triggered from an Oxi One or Turing Machine, and Start CV is used as the main sample-start selector.
 
-- [Full Documentation](https://github.com/TomWhitwell/RadioMusic/wiki)
-    - [Module manual](https://github.com/TomWhitwell/RadioMusic/wiki/How-to-use-the-Radio-Music-module)  
-    - [Build documents](https://github.com/TomWhitwell/RadioMusic/wiki/Building-the-Radio-Music-module)  
-    - [Setting up the SD Card](https://github.com/TomWhitwell/RadioMusic/wiki/SD-Card%3A-Format-%26-File-Structure)  
-    - [Suggested sound library](https://github.com/TomWhitwell/RadioMusic/wiki/Audio-for-the-SD-Card)  
-- [Hardware: Eagle CAD files](https://github.com/TomWhitwell/RadioMusic/tree/master/RadioMusicHardware)
-- [Hardware: Parts List](https://github.com/TomWhitwell/RadioMusic/wiki/BOM---Parts-List)
-- [Firmware: Teensyduino files](https://github.com/TomWhitwell/RadioMusic/tree/master/RadioMusic)
-- [Report Issues with hardware or firmware](https://github.com/TomWhitwell/RadioMusic/issues)
+## What Changed
 
-This is not a radio. It is a sample player that behaves like a radio.  
+- Quick tap the button: advance to the next bank.
+- Hold the button: Start knob becomes a relative fine tune for the current start offset.
+- Release the button: the fine-tuned offset stays active.
+- Reset jack: still works as the reset/retrigger input.
+- Start CV: still acts as the main start-position CV.
+- `settings.txt`: adds `startFineTuneDivider`.
 
-A digital way to simulate the radio-powered compositions of John Cage and Karlheinz Stockhausen as well as Don Buchla's voltage-controlled radio experiments. It uses a [Teensy 3.1/3.2](https://www.pjrc.com/teensy/) to play files from an SD card to simulate a voltage controlled AM/FM/Shortwave/Time Travel radio. 
+The current keeper build is:
 
-#### Progress  
+```text
+RadioMusic-FineStartTapBank-v4.hex
+SHA256: 4e2a0dbb3cf46142849ab427b3f9b9c4c22d5cb7442cfc943945ac93f2714043
+```
 
-May 2016
-- Merged Jouni's latest changes into the main branch
-- New Beta versions in the Collateral/Hex Files folder: Crossfade and a new Bank Change interface
-- If you're developing firmware yourself, make sure you read the 'Edited Teensy Files' section, because this has changed significantly
+## Flashing
 
-March 2016  
-- Updated firmware Beta produced by Jouni Stenroos, fixing several long-term issues including file count limit, hot swapping and resets.  
+Flash this hex with Teensy Loader:
 
-February 2015  
-- [Thonk kits shipping](http://www.thonk.co.uk/product-category/music-thing-modular/)  
-- Module being used by:  
-    - [Robin Rimbaud (Scanner)](https://twitter.com/robinrimbaud/status/562663428830289921)   
-    - [Chris Carter](https://twitter.com/chris_carter_/status/562889299621076993)  
-    - [Russell Haswell](https://twitter.com/russellhaswell/status/552213743363690496)  
-    - [Richard Devine](https://instagram.com/p/900BnMjQjw/)  
-- [Big collection of video and audio demos](http://musicthing.co.uk/modular/?p=1087)  
+```text
+RadioMusic-FineStartTapBank-v4.hex
+```
 
-January 2015  
-- Rev2 PCB Files confirmed good  
+Target hardware:
 
-December 2014  
-- [Rev2 PCB files](https://github.com/TomWhitwell/RadioMusic/tree/master/RadioMusicHardware/Gerbers/Rev%202%20Gerbers%20Dec%202014) published, prototyping in process  
+```text
+Teensy 3.1 / Teensy 3.2
+Board target: teensy:avr:teensy31
+```
 
-November 2014  
-- First PCB build   
-- [Video 1](http://instagram.com/p/vCNc37DmSj/)  
-- [Video 2](http://instagram.com/p/vnv1T-DmUm/)  
-- [Longer demo video](http://vimeo.com/113050279)  
-- [Audio: Long demo](https://soundcloud.com/musicthing/radio-music-20-minutes-of-madness)  
-- [Audio: Random Drums](https://soundcloud.com/musicthing/radio-music-random-drums)  
-- [Audio: Random Voices](https://soundcloud.com/musicthing/radio-music-random-voices)   
+Keep a known-good original Radio Music hex nearby before experimenting.
 
-October 2014   
-- Very early prototyping     
+## Panel Behavior
 
+| Control | Behavior |
+| --- | --- |
+| Reset jack | Retriggers playback from the selected start point |
+| Button tap | Advances to the next non-empty bank |
+| Button hold | Enables Start fine tune while held |
+| Start knob | Normal start offset; fine relative trim while button is held |
+| Start CV | Main start-position CV, added to the Start knob/trim |
+| Station knob/CV | Selects station/file as in Radio Music |
 
-#### Features
-- 4hp x 40mm deep  
-- On-board 5v regulator, does not need a 5v rail.
-- 75ma Current Draw   
-    - 60ma from 5v regulator  
-    - 8ma from -12v  
-- Up to 32gb storage, 16 banks of 75 channels each  
-- Files stored as headerless .raw wav files
-- Customise the module by editing settings.txt on the SD Card
+## Fine Start Workflow
 
-![EarlyPanelDesign](https://raw.githubusercontent.com/TomWhitwell/RadioMusic/master/Collateral/img.png)
+Patch your trigger source into Reset, and patch your sequencer/modulation source into Start CV.
 
-#### License  
-Radio Music is Open Hardware  
-All hardware and software design in this project is Creative Commons licensed by Tom Whitwell: [CC-BY-SA: Attribution / ShareAlike](https://creativecommons.org/licenses/by-sa/3.0/)  
-If you use any work in this project, you should credit me, and you must republish any changes you make under the same license.   
-This license does permit commercial use of these designs, but consider getting in touch before selling anything.  
-This project includes work from the [Teensy](https://www.pjrc.com/teensy/) project, which is not covered by this license. The suggested audio content is not covered by this license.  
+1. Use Start CV to land near the slice/transient.
+2. Hold the button.
+3. Move the Start knob to fine tune around the current Start CV position.
+4. Release the button.
+5. The fine offset remains active for future reset triggers.
+
+The fine trim is added against the incoming Start CV, so moving the external CV still moves the start point while keeping the tuned offset.
+
+## SD Card Settings
+
+Recommended `settings.txt` for trigger/slice use:
+
+```text
+MUTE=0
+DECLICK=15
+crossfade=0
+crossfadeTime=50
+showMeter=0
+meterHIDE=2000
+chanPotImmediate=0
+chanCVImmediate=0
+startPotImmediate=0
+startCVImmediate=0
+looping=0
+anyAudioFiles=1
+pitchMode=0
+quantizeRootPot=0
+quantizeRootCV=0
+startCVDivider=1
+startFineTuneDivider=8
+```
+
+The same config is included as [`settings-example.txt`](settings-example.txt).
+
+Do not put comment lines in `settings.txt` unless comment support is added to the parser. The firmware expects simple `key=value` lines.
+
+## Setting Notes
+
+| Setting | Meaning |
+| --- | --- |
+| `MUTE` / `crossfade` | Fade during changes to reduce clicks. Smoother, but less immediate. |
+| `DECLICK` / `crossfadeTime` | Fade time in milliseconds when fading is enabled. |
+| `showMeter` | `1` shows VU meter; `0` shows bank number on the top LEDs. |
+| `meterHIDE` | How long bank display remains visible after changing bank, in ms. |
+| `chanPotImmediate` | `1` changes station immediately when Station knob moves. |
+| `chanCVImmediate` | `1` changes station immediately when Station CV moves. |
+| `startPotImmediate` | `1` changes playback position immediately when Start knob moves. |
+| `startCVImmediate` | `1` changes playback position immediately when Start CV moves. |
+| `looping` | `1` loops files; `0` plays one-shot style after triggers. |
+| `anyAudioFiles` | `1` enables WAV/headered audio support in this firmware branch. |
+| `pitchMode` | `1` makes Start controls affect pitch/speed instead of start position. |
+| `quantizeRootPot` | Pitch-mode only. Quantizes pitch control from the pot. |
+| `quantizeRootCV` | Pitch-mode only. Quantizes pitch control from CV. |
+| `startCVDivider` | Normal Start control resolution. `1` is finest; higher is coarser. |
+| `startFineTuneDivider` | Fine-tune sensitivity while holding the button. Higher is finer/slower. |
+
+Suggested values for `startFineTuneDivider`:
+
+```text
+2 = obvious fine movement
+4 = quarter sensitivity
+8 = very fine trim
+16 = extremely fine trim
+```
+
+## LED Behavior
+
+With `showMeter=0`, the top four LEDs show the current bank in binary.
+
+```text
+0  = off off off off
+1  = on  off off off
+2  = off on  off off
+3  = on  on  off off
+...
+15 = on  on  on  on
+```
+
+The reset LED lights while the button is held for fine tune, and flashes on reset triggers.
+
+## Building From Source
+
+Open the sketch in Arduino IDE with Teensyduino installed:
+
+```text
+RadioMusic/RadioMusic.ino
+```
+
+Use:
+
+```text
+Board: Teensy 3.1 / 3.2
+Target: teensy:avr:teensy31
+```
+
+The tested build here was compiled with Teensy platform `1.59.0`.
+
+## Known Quirks
+
+- The button is doing two jobs, so fast bank taps can still be a bit fiddly.
+- Fine trim persists until reboot/power cycle.
+- Start CV and Start knob/trim are summed, then clamped to the valid range. If CV plus offset reaches the end of range, further positive offset will not be audible.
+- `settings.txt` comments are not currently supported by this firmware parser.
+
+## Credits
+
+Original Radio Music hardware and firmware by Tom Whitwell / Music Thing Modular.
+
+Original project:
+
+```text
+https://github.com/TomWhitwell/RadioMusic
+```
+
+This custom build keeps the original license spirit: share changes, credit upstream, and keep the weird little radio alive.

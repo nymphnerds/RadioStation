@@ -35,6 +35,7 @@ public:
 	uint16_t crossfadeTime = 25; // milliseconds of fade in/out on switching
 	uint16_t meterHide = 2000; // how long to show the meter after bank change in Milliseconds
 	uint16_t startCVDivider = 2; // Changes sensitivity of Start control. 1 = most sensitive 512 = least sensitive (i.e only two points)
+	uint16_t startFineTuneDivider = 4; // While holding reset, Start pot movement is divided by this amount.
 	boolean crossfade = false; // Crossfade clicks when changing channel / position at cost of speed. Fade speed is set by DECLICK
 	boolean showMeter = true; // Does the VU meter appear?
 
